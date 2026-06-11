@@ -227,15 +227,15 @@ export const LOOT_TABLES = Object.freeze({
     { w: 7, item: 'itm_sword_worn', min: 1, max: 1 },
     { w: 6, item: 'itm_helm_leather', min: 1, max: 1 },
     { w: 5, item: 'itm_bow_hunting', min: 1, max: 1 },
-    { w: 5, item: 'itm_axe_hand', min: 1, max: 1 },
+    { w: 5, item: 'itm_axe_woodsman', min: 1, max: 1 },
   ],
 
   lt_cultist: [
     { w: 75, item: 'gold', min: 8, max: 20 },
     { w: 16, item: 'itm_potion_mana_s', min: 1, max: 1 },
     { w: 10, item: 'itm_potion_hp_m', min: 1, max: 1 },
-    { w: 6, item: 'itm_staff_ash', min: 1, max: 1 },
-    { w: 5, item: 'itm_dagger_iron', min: 1, max: 1 },
+    { w: 6, item: 'itm_staff_ashwood', min: 1, max: 1 },
+    { w: 5, item: 'itm_dagger_skinner', min: 1, max: 1 },
   ],
 
   lt_skeleton: [
@@ -250,14 +250,14 @@ export const LOOT_TABLES = Object.freeze({
     { w: 55, item: 'gold', min: 6, max: 16 },
     { w: 18, item: 'itm_potion_mana_s', min: 1, max: 1 },
     { w: 10, item: 'itm_potion_hp_m', min: 1, max: 1 },
-    { w: 7, item: 'itm_ring_silver', min: 1, max: 1 },
+    { w: 7, item: 'itm_ring_huntsman', min: 1, max: 1 },
   ],
 
   lt_bog: [
     { w: 55, item: 'gold', min: 5, max: 14 },
     { w: 14, item: 'itm_potion_hp_m', min: 1, max: 1 },
     { w: 10, item: 'itm_emberbloom', min: 1, max: 1 },
-    { w: 6, item: 'itm_axe_iron', min: 1, max: 1 },
+    { w: 6, item: 'itm_axe_bearded', min: 1, max: 1 },
   ],
 
   // ------------------------------------------------------------- boss tables
@@ -276,10 +276,10 @@ export const LOOT_TABLES = Object.freeze({
   ],
 
   lt_boss_chief: [
-    { w: 100, item: 'itm_axe_roderic', min: 1, max: 1 },
+    { w: 100, item: 'itm_axe_ravager', min: 1, max: 1 },
     { w: 100, item: 'gold', min: 120, max: 220 },
     { w: 40, item: 'itm_potion_hp_l', min: 1, max: 1 },
-    { w: 25, item: 'itm_helm_steel', min: 1, max: 1 },
+    { w: 25, item: 'itm_helm_iron', min: 1, max: 1 },
   ],
 
   lt_boss_king: [
@@ -301,8 +301,8 @@ export const LOOT_TABLES = Object.freeze({
   lt_chest_fine: [
     { w: 100, item: 'gold', min: 15, max: 35 },
     { w: 45, item: 'itm_potion_hp_m', min: 1, max: 1 },
-    { w: 22, item: 'itm_potion_stam_s', min: 1, max: 2 },
-    { w: 16, item: 'itm_sword_iron', min: 1, max: 1 },
+    { w: 22, item: 'itm_draught_stamina', min: 1, max: 2 },
+    { w: 16, item: 'itm_sword_militia', min: 1, max: 1 },
     { w: 14, item: 'itm_chest_leather', min: 1, max: 1 },
     { w: 12, item: 'itm_helm_iron', min: 1, max: 1 },
     { w: 10, item: 'itm_bow_hunting', min: 1, max: 1 },
@@ -311,30 +311,30 @@ export const LOOT_TABLES = Object.freeze({
   lt_chest_rare: [
     { w: 100, item: 'gold', min: 30, max: 70 },
     { w: 45, item: 'itm_potion_hp_m', min: 1, max: 2 },
-    { w: 18, item: 'itm_sword_steel', min: 1, max: 1 },
-    { w: 16, item: 'itm_axe_war', min: 1, max: 1 },
+    { w: 18, item: 'itm_sword_veylsteel', min: 1, max: 1 },
+    { w: 16, item: 'itm_axe_ravager', min: 1, max: 1 },
     { w: 14, item: 'itm_chest_iron', min: 1, max: 1 },
     { w: 12, item: 'itm_bow_yew', min: 1, max: 1 },
-    { w: 12, item: 'itm_staff_ember', min: 1, max: 1 },
-    { w: 10, item: 'itm_ring_silver', min: 1, max: 1 },
+    { w: 12, item: 'itm_staff_veilwood', min: 1, max: 1 },
+    { w: 10, item: 'itm_amulet_riverpearl', min: 1, max: 1 },
   ],
 
   lt_chest_epic: [
     { w: 100, item: 'gold', min: 70, max: 150 },
     { w: 50, item: 'itm_potion_hp_l', min: 1, max: 2 },
-    { w: 18, item: 'itm_sword_runed', min: 1, max: 1 },
-    { w: 16, item: 'itm_greatsword_runed', min: 1, max: 1 },
-    { w: 14, item: 'itm_chest_steel', min: 1, max: 1 },
-    { w: 12, item: 'itm_helm_steel', min: 1, max: 1 },
-    { w: 12, item: 'itm_amulet_ember', min: 1, max: 1 },
+    { w: 18, item: 'itm_sword_choirbane', min: 1, max: 1 },
+    { w: 16, item: 'itm_gs_oathkeeper', min: 1, max: 1 },
+    { w: 14, item: 'itm_chest_choir', min: 1, max: 1 },
+    { w: 12, item: 'itm_helm_choir', min: 1, max: 1 },
+    { w: 12, item: 'itm_amulet_ashen', min: 1, max: 1 },
   ],
 
   lt_chest_legendary: [
     { w: 100, item: 'gold', min: 150, max: 300 },
     { w: 60, item: 'itm_potion_hp_l', min: 2, max: 3 },
-    { w: 25, item: 'itm_greatsword_runed', min: 1, max: 1 },
-    { w: 22, item: 'itm_amulet_ember', min: 1, max: 1 },
-    { w: 20, item: 'itm_helm_runed', min: 1, max: 1 },
-    { w: 18, item: 'itm_chest_runed', min: 1, max: 1 },
+    { w: 25, item: 'itm_gs_oathkeeper', min: 1, max: 1 },
+    { w: 22, item: 'itm_amulet_ashen', min: 1, max: 1 },
+    { w: 20, item: 'itm_helm_kingsguard', min: 1, max: 1 },
+    { w: 18, item: 'itm_chest_kingsguard', min: 1, max: 1 },
   ],
 });

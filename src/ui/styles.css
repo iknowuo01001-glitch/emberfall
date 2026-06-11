@@ -1,0 +1,210 @@
+/* ui/styles.css — EMBERFALL shared UI kit: panels, buttons, slots, bars, tooltips, scrollbars,
+   keyframes. Dark-parchment/ember theme on the CSS vars defined in index.html. (owner: hud) */
+
+:root {
+  /* item tier colors — mirror data/balance.js BALANCE.tierColor */
+  --tier-common: #9aa0a6;
+  --tier-fine: #6fbf73;
+  --tier-rare: #5a8fd6;
+  --tier-epic: #a96fd6;
+  --tier-legendary: #d6932f;
+}
+
+/* ------------------------------------------------------------------ panel */
+.ef-panel {
+  position: relative;
+  color: var(--parchment);
+  background:
+    repeating-linear-gradient(127deg, rgba(255, 244, 214, 0.016) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(31deg, rgba(0, 0, 0, 0.06) 0 3px, transparent 3px 7px),
+    var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1px rgba(200, 162, 74, 0.12),
+    inset 0 0 30px rgba(0, 0, 0, 0.55),
+    0 10px 34px rgba(0, 0, 0, 0.65);
+}
+.ef-panel::before,
+.ef-panel::after {
+  content: '';
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border: 1px solid rgba(200, 162, 74, 0.55);
+  pointer-events: none;
+}
+.ef-panel::before { top: 4px; left: 4px; border-right: none; border-bottom: none; }
+.ef-panel::after { bottom: 4px; right: 4px; border-left: none; border-top: none; }
+
+/* ------------------------------------------------------------------ title */
+.ef-title {
+  font-variant: small-caps;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  font-size: 17px;
+  font-weight: normal;
+  text-shadow: 0 1px 2px #000, 0 0 12px rgba(200, 162, 74, 0.25);
+}
+
+/* ----------------------------------------------------------------- button */
+.ef-btn {
+  font-family: inherit;
+  font-size: 15px;
+  font-variant: small-caps;
+  letter-spacing: 0.07em;
+  color: var(--parchment);
+  background: linear-gradient(180deg, #2a2114, #17110a);
+  border: 1px solid var(--panel-border);
+  border-radius: 3px;
+  padding: 7px 18px;
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+  transition: color 0.14s ease, border-color 0.14s ease, box-shadow 0.18s ease, filter 0.1s ease;
+  box-shadow: inset 0 1px 0 rgba(200, 162, 74, 0.1), 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.ef-btn:hover {
+  color: var(--gold);
+  border-color: var(--gold-dim);
+  box-shadow:
+    0 0 14px rgba(200, 162, 74, 0.28),
+    inset 0 1px 0 rgba(200, 162, 74, 0.18),
+    inset 0 0 12px rgba(200, 162, 74, 0.06);
+  text-shadow: 0 0 8px rgba(200, 162, 74, 0.55);
+}
+.ef-btn:active { transform: translateY(1px); filter: brightness(0.82); }
+.ef-btn:disabled { opacity: 0.42; pointer-events: none; }
+.ef-btn.primary {
+  background: linear-gradient(180deg, #4a3717, #2a1f0d);
+  border-color: var(--gold-dim);
+  color: var(--gold);
+  box-shadow: inset 0 1px 0 rgba(232, 196, 110, 0.22), 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+.ef-btn.primary:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 18px rgba(200, 162, 74, 0.38), inset 0 1px 0 rgba(232, 196, 110, 0.3);
+}
+
+/* ------------------------------------------------------------- item slot */
+.ef-slot {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(58, 46, 26, 0.5) 0%, rgba(10, 8, 5, 0.9) 78%),
+    #0c0906;
+  border: 1px solid var(--panel-border);
+  border-radius: 3px;
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+.ef-slot[data-tier='common'] { border-color: var(--tier-common); }
+.ef-slot[data-tier='fine'] { border-color: var(--tier-fine); }
+.ef-slot[data-tier='rare'] {
+  border-color: var(--tier-rare);
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.85), 0 0 7px rgba(90, 143, 214, 0.3);
+}
+.ef-slot[data-tier='epic'] {
+  border-color: var(--tier-epic);
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.85), 0 0 9px rgba(169, 111, 214, 0.38);
+}
+.ef-slot[data-tier='legendary'] {
+  border-color: var(--tier-legendary);
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.85), 0 0 11px rgba(214, 147, 47, 0.45);
+}
+
+/* ---------------------------------------------------------------- tooltip */
+.ef-tooltip {
+  position: fixed;
+  z-index: 80;
+  max-width: 290px;
+  padding: 10px 13px;
+  background:
+    repeating-linear-gradient(127deg, rgba(255, 244, 214, 0.014) 0 2px, transparent 2px 5px),
+    var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 2px;
+  box-shadow:
+    0 8px 26px rgba(0, 0, 0, 0.7),
+    inset 0 0 0 1px rgba(200, 162, 74, 0.1);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--parchment);
+  pointer-events: none;
+  animation: ef-fade-in 0.12s ease-out;
+}
+
+/* -------------------------------------------------------------------- bar */
+.ef-bar {
+  position: relative;
+  height: 14px;
+  background: #100c07;
+  border: 1px solid var(--panel-border);
+  border-radius: 2px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.ef-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(180deg, var(--gold), var(--gold-dim));
+  border-radius: 1px;
+  box-shadow: inset 0 1px 0 rgba(255, 246, 220, 0.2), inset 0 -2px 3px rgba(0, 0, 0, 0.3);
+  transition: width 0.15s ease-out;
+}
+
+/* ----------------------------------------------------------------- keycap */
+.ef-kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 2px 6px;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: center;
+  letter-spacing: 0.04em;
+  color: var(--parchment);
+  background: linear-gradient(180deg, #2c2417, #16100a);
+  border: 1px solid var(--panel-border);
+  border-bottom-color: #241c10;
+  border-radius: 3px;
+  box-shadow: 0 2px 0 #0a0705, inset 0 1px 0 rgba(200, 162, 74, 0.16);
+}
+
+/* -------------------------------------------------------------- scrollbar */
+.ef-scroll { scrollbar-width: thin; scrollbar-color: #4a3b22 #0e0a06; }
+.ef-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.ef-scroll::-webkit-scrollbar-track { background: #0e0a06; border-left: 1px solid #241c10; }
+.ef-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #4a3b22, #33291a);
+  border: 2px solid #0e0a06;
+  border-radius: 5px;
+}
+.ef-scroll::-webkit-scrollbar-thumb:hover { background: #5d4a2a; }
+.ef-scroll::-webkit-scrollbar-corner { background: #0e0a06; }
+
+/* -------------------------------------------------------------- keyframes */
+@keyframes ef-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ef-toast-in {
+  0% { opacity: 0; transform: translateY(-16px) scale(0.96); }
+  60% { opacity: 1; transform: translateY(2px) scale(1.01); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes ef-toast-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-12px); }
+}
+@keyframes ef-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+@keyframes ef-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}

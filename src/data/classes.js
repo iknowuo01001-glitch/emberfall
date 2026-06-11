@@ -50,7 +50,7 @@ export const CLASSES = Object.freeze({
     attributes: { vig: 4, str: 3, agi: 4, int: 11 },
     startAbility: 'firebolt',
     startGear: {
-      weapon: 'itm_staff_ash',
+      weapon: 'itm_staff_ashwood',
       chest: 'itm_chest_padded',
       legs: 'itm_legs_padded',
     },
