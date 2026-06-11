@@ -330,7 +330,7 @@ export function createSky(Game) {
     sun.target.position.copy(anchor);
     sun.target.updateMatrixWorld();
 
-    moon.intensity = 0.25 * smoothstep(0.02, 0.14, moonElev) * (1 - dayAmt * 0.92) * lerp(1, 0.45, gloomCur) * lerp(1, dimCur, 0.6);
+    moon.intensity = 0.42 * smoothstep(0.02, 0.14, moonElev) * (1 - dayAmt * 0.92) * lerp(1, 0.45, gloomCur) * lerp(1, dimCur, 0.6);
     moon.visible = moon.intensity > 0.004;
     if (moon.visible) {
       _v.copy(anchor).addScaledVector(_moonDir, SUN_DIST);
@@ -341,8 +341,8 @@ export function createSky(Game) {
 
     hemi.color.copy(HEMI_SKY_NIGHT).lerp(HEMI_SKY_DAY, dayAmt).lerp(GREY_ZEN, gloomCur * 0.5);
     hemi.groundColor.copy(HEMI_GND_NIGHT).lerp(HEMI_GND_DAY, dayAmt);
-    hemi.intensity = lerp(0.18, 0.55, dayAmt) * lerp(1, 0.7, gloomCur);
-    amb.intensity = lerp(0.16, 0.10, dayAmt);
+    hemi.intensity = lerp(0.28, 0.55, dayAmt) * lerp(1, 0.7, gloomCur);
+    amb.intensity = lerp(0.21, 0.10, dayAmt);
 
     // 8 ---- fog: color = horizon, density = base × night × weather × biome (all damped)
     biomeTimer -= dt;
@@ -352,7 +352,7 @@ export function createSky(Game) {
     }
     biomeMultCur = snap ? biomeMultTarget : damp(biomeMultCur, biomeMultTarget, 1.5, dt);
     fog.color.copy(horizonCur);
-    const fogTarget = 0.0016 * lerp(1.35, 1.0, dayAmt) * fogWeatherCur * biomeMultCur;
+    const fogTarget = 0.00125 * lerp(1.5, 1.0, dayAmt) * fogWeatherCur * biomeMultCur;
     fog.density = snap ? fogTarget : damp(fog.density, fogTarget, 1.4, dt);
 
     // 9 ---- exposure: 1.0 day -> 0.75 night

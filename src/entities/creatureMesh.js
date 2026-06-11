@@ -41,7 +41,8 @@ function gMerged(key, parts) {
   return cacheGeo(`m:${key}`, () => {
     const list = [];
     for (const p of parts) {
-      const g = p[0].clone();
+      // polyhedra are non-indexed while box/cyl/torus are — normalize before merging
+      const g = p[0].index ? p[0].toNonIndexed() : p[0].clone();
       _be.set(p[4] || 0, p[5] || 0, p[6] || 0);
       _bq.setFromEuler(_be);
       _bv.set(p[1] || 0, p[2] || 0, p[3] || 0);
@@ -396,8 +397,8 @@ function buildWolf(def) {
   ]), fur);
   M(q.head, gBox(0.05, 0.04, 0.04), dark, 0, -0.02, 0.28);
   M(q.head, gMerged('wolfEyes', [
-    [gBox(0.035, 0.03, 0.025), -0.066, 0.05, 0.11],
-    [gBox(0.035, 0.03, 0.025), 0.066, 0.05, 0.11],
+    [gBox(0.035, 0.03, 0.025), -0.066, 0.05, 0.121],
+    [gBox(0.035, 0.03, 0.025), 0.066, 0.05, 0.121],
   ]), eyes, 0, 0, 0, { shadow: false, noTint: true });
   q.jaw = B.bone(q.head, 0, -0.07, 0.05);
   M(q.jaw, gBox(0.09, 0.045, 0.17), belly, 0, -0.01, 0.08);
@@ -582,8 +583,8 @@ function buildBear(def) {
   ]), fur);
   M(q.head, gBox(0.09, 0.06, 0.05), dark, 0, -0.04, 0.39);
   M(q.head, gMerged('bearEyes', [
-    [gBox(0.05, 0.04, 0.03), -0.12, 0.05, 0.2],
-    [gBox(0.05, 0.04, 0.03), 0.12, 0.05, 0.2],
+    [gBox(0.05, 0.04, 0.03), -0.12, 0.05, 0.212],
+    [gBox(0.05, 0.04, 0.03), 0.12, 0.05, 0.212],
   ]), eyes, 0, 0, 0, { shadow: false, noTint: true });
   q.jaw = B.bone(q.head, 0, -0.13, 0.1);
   M(q.jaw, gBox(0.17, 0.08, 0.24), dark, 0, -0.02, 0.1);
@@ -785,7 +786,8 @@ function bipedActions(h, o = {}) {
       dur: 1.25, death: true,
       apply(k, w) {
         const a = seg(k, 0, 0.35), b = seg(k, 0.3, 0.9);
-        posR(h.pelvis, 0, -(a * 0.35 + b * (h.pelvis.userData.rest.py - 0.16)), -0.15 * b, w);
+        // root pitch does most of the work; pelvis only sags to ~0.3 local
+        posR(h.pelvis, 0, -(0.25 * a * (1 - b)) - (h.pelvis.userData.rest.py - 0.3) * b, -0.15 * b, w);
         rotR(h.legL, -1.15 * a - 0.25 * b, 0, -0.25 * b, w);
         rotR(h.legR, -1.2 * a - 0.2 * b, 0.2 * b, 0.3 * b, w);
         rotR(h.shinL, 1.9 * a, 0, 0, w);
@@ -821,11 +823,12 @@ function buildSkeleton(def) {
     [gBox(0.08, 0.1, 0.1), 0.11, -0.1, 0],
   ]), bone);
   M(h.torso, gBox(0.07, 0.42, 0.08), bone, 0, 0.22, -0.01); // spine column
+  const ribRZ = PI / 2 - (PI * 1.35) / 2; // arc gap centered at the spine (-Z)
   M(h.torso, gMerged('skelRibs', [
-    [gTorus(0.15, 0.018, PI * 1.35), 0, 0.2, 0.01, PI / 2, 0, PI - (PI * 1.35) / 2],
-    [gTorus(0.16, 0.018, PI * 1.35), 0, 0.28, 0.01, PI / 2, 0, PI - (PI * 1.35) / 2],
-    [gTorus(0.15, 0.018, PI * 1.35), 0, 0.36, 0.01, PI / 2, 0, PI - (PI * 1.35) / 2],
-    [gTorus(0.12, 0.016, PI * 1.35), 0, 0.43, 0.01, PI / 2, 0, PI - (PI * 1.35) / 2],
+    [gTorus(0.15, 0.018, PI * 1.35), 0, 0.2, 0.01, PI / 2, 0, ribRZ],
+    [gTorus(0.16, 0.018, PI * 1.35), 0, 0.28, 0.01, PI / 2, 0, ribRZ],
+    [gTorus(0.15, 0.018, PI * 1.35), 0, 0.36, 0.01, PI / 2, 0, ribRZ],
+    [gTorus(0.12, 0.016, PI * 1.35), 0, 0.43, 0.01, PI / 2, 0, ribRZ],
     [gBox(0.05, 0.26, 0.03), 0, 0.32, 0.16], // sternum
     [gBox(0.34, 0.05, 0.07), 0, 0.47, 0], // clavicle bar
   ]), bone);
@@ -836,8 +839,8 @@ function buildSkeleton(def) {
   const jaw = B.bone(h.head, 0, -0.03, 0.02);
   M(jaw, gBox(0.12, 0.05, 0.12), bone, 0, -0.02, 0.02);
   M(h.head, gMerged('skelEyes', [
-    [gBox(0.035, 0.035, 0.02), -0.045, 0.1, 0.085],
-    [gBox(0.035, 0.035, 0.02), 0.045, 0.1, 0.085],
+    [gBox(0.035, 0.035, 0.02), -0.045, 0.1, 0.092],
+    [gBox(0.035, 0.035, 0.02), 0.045, 0.1, 0.092],
   ]), eyes, 0, 0, 0, { shadow: false, noTint: true });
   M(h.armR, gBox(0.14, 0.1, 0.16), rust, 0.01, 0.03, 0); // rusty pauldron
   for (const [arm, fore] of [[h.armL, h.foreL], [h.armR, h.foreR]]) {
@@ -984,7 +987,7 @@ function buildHollowKing(def) {
   const B = newBuild();
   const p = {
     hipY: 1.38, torsoLift: 0.1, neckY: 0.74, headLift: 0.12, shX: 0.36, shY: 0.62,
-    upArm: 0.52, foreArm: 0.5, legX: 0.17, thigh: 0.65, shin: 0.68,
+    upArm: 0.52, foreArm: 0.5, legX: 0.17, thigh: 0.66, shin: 0.72,
     armSwing: 0.3, weaponArm: true,
   };
   const h = bipedBones(B, p);
@@ -1042,8 +1045,8 @@ function buildHollowKing(def) {
     M(leg, gBox(0.21, 0.68, 0.23), armor2, 0, -0.32, 0);
     M(leg, gBox(0.23, 0.2, 0.25), armor, 0, -0.12, 0.01);
     M(shin, gMerged('hkShin', [
-      [gBox(0.18, 0.66, 0.2), 0, -0.32, 0],
-      [gBox(0.2, 0.12, 0.32), 0, -0.62, 0.05],
+      [gBox(0.18, 0.7, 0.2), 0, -0.34, 0],
+      [gBox(0.2, 0.12, 0.32), 0, -0.66, 0.05],
     ]), armor);
   }
   // tattered cape, three strips
@@ -1154,8 +1157,8 @@ function buildWraith(def) {
   M(head, gCone(0.21, 0.5, 7, 1), shroud, 0, 0.16, -0.01, { rx: 0.1, shadow: false });
   M(head, gIco(0.13, 0), own(mat(0x0a0c10, { rough: 1, opacity: 0.9 })), 0, 0.0, 0.04, { sz: 0.7, shadow: false });
   M(head, gMerged('wraithEyes', [
-    [gBox(0.04, 0.035, 0.02), -0.055, 0.02, 0.12],
-    [gBox(0.04, 0.035, 0.02), 0.055, 0.02, 0.12],
+    [gBox(0.04, 0.035, 0.02), -0.055, 0.02, 0.17],
+    [gBox(0.04, 0.035, 0.02), 0.055, 0.02, 0.17],
   ]), eyes, 0, 0, 0, { shadow: false, noTint: true });
   const armL = B.bone(body, -0.25, 0.36, 0.04, -0.3, 0, 0.35);
   const armR = B.bone(body, 0.25, 0.36, 0.04, -0.3, 0, -0.35);
@@ -1300,7 +1303,7 @@ function buildBogHorror(def) {
     [gBox(0.05, 0.045, 0.03), -0.11, 0.26, 0.43],
     [gBox(0.06, 0.05, 0.03), 0.13, 0.34, 0.4],
   ]), eyes, 0, 0, 0, { shadow: false, noTint: true });
-  M(body, gBox(0.22, 0.07, 0.06), maw, 0.02, 0.12, 0.45, { rz: -0.12 });
+  M(body, gBox(0.22, 0.07, 0.08), maw, 0.02, 0.12, 0.52, { rz: -0.12 });
   // big club arm (right)
   const armR = B.bone(body, 0.46, 0.26, 0.1, 0, 0, -0.5);
   M(armR, gBox(0.22, 0.5, 0.24), hide, 0, -0.22, 0);
