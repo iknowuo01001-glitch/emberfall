@@ -75,6 +75,18 @@ export function pickWeighted(rng, entries) {
 let _uid = 0;
 export const uuid = () => 'e' + (++_uid).toString(36) + (Date.now() % 1e6).toString(36);
 
+// Yield to the event loop WITHOUT setTimeout — background tabs clamp timers to ~1s,
+// which turns chunked boot work into minutes. MessageChannel posts are not throttled.
+let _yieldChannel = null;
+export function yieldMacro() {
+  if (typeof MessageChannel === 'undefined') return Promise.resolve();
+  if (!_yieldChannel) _yieldChannel = new MessageChannel();
+  return new Promise((resolve) => {
+    _yieldChannel.port1.onmessage = () => resolve();
+    _yieldChannel.port2.postMessage(0);
+  });
+}
+
 // Broadphase grid for static colliders and queries. Items need {x, z, r}.
 export class SpatialGrid {
   constructor(cellSize = 10) {

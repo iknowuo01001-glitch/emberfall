@@ -2,7 +2,7 @@
 // The height function is pure seeded math (no mesh sampling): any module may query any
 // coordinate cheaply (< 0.01 ms). The EXACT same getHeight() displaces the chunk meshes.
 import * as THREE from 'three';
-import { FBM, clamp, lerp, smoothstep } from '../core/utils.js';
+import { FBM, clamp, lerp, smoothstep, yieldMacro } from '../core/utils.js';
 import { WORLD } from '../data/worldLayout.js';
 
 // ----------------------------------------------------------------- constants
@@ -553,7 +553,7 @@ export function createTerrain(Game) {
           buildChunk(cx, cz);
           built++;
           Game?.bootProgress?.(0.9 + 0.06 * (built / total), `Shaping the land… ${built}/${total}`);
-          await new Promise((r) => setTimeout(r, 0)); // keep the boot bar alive
+          await yieldMacro(); // keep the boot bar alive (not timer-throttled in bg tabs)
         }
       }
     },

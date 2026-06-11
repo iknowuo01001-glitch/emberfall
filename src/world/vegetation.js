@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bus, EVT } from '../core/events.js';
-import { RNG, FBM, clamp, lerp, smoothstep, damp, dist2D, pickWeighted } from '../core/utils.js';
+import { RNG, FBM, clamp, lerp, smoothstep, damp, dist2D, pickWeighted, yieldMacro } from '../core/utils.js';
 import { WORLD } from '../data/worldLayout.js';
 
 const SEED = (WORLD.seed ?? 20260611) >>> 0;
@@ -807,7 +807,7 @@ export function createVegetation(Game) {
       for (let i = 0; i < species.length; i++) {
         Game.bootProgress?.(0.9 + 0.06 * (i / species.length), `Sowing the ${species[i].name}…`);
         scatterSpecies(species[i]);
-        await new Promise((r) => setTimeout(r)); // keep the boot bar breathing
+        await yieldMacro(); // keep the boot bar breathing (not timer-throttled in bg tabs)
       }
 
       initGrass();

@@ -4,7 +4,7 @@
     {
       "name": "emberfall",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8742", "--bind", "127.0.0.1"],
+      "runtimeArgs": ["tools/serve.py", "8742"],
       "port": 8742
     }
   ]

@@ -573,9 +573,17 @@ export function createPlayer(Game) {
       queuedAttack = true;
     }
 
+    // dodge has priority over attacks: it may also cancel an uncommitted
+    // charge or the recovery tail of a swing/cast that already struck
+    if (ip.pressed('dodge') &&
+        (action === 'none' ||
+         (action === 'charge' && !heavyCommitted) ||
+         ((action === 'light' || action === 'cast') && struck))) {
+      startDodge();
+    }
+
     if (action === 'none') {
-      if (ip.pressed('dodge')) startDodge();
-      else if (ip.pressed('attack') && !entity.blocking) {
+      if (ip.pressed('attack') && !entity.blocking) {
         const wc = weaponClass();
         if (wc === 'bow') {
           action = 'bowdraw'; actionT = 0; chargeStartMs = now();
@@ -623,6 +631,13 @@ export function createPlayer(Game) {
     }
   }
 
+  function findPoiById(id) {
+    const pois = Game.data.WORLD?.pois;
+    if (!Array.isArray(pois)) return null;
+    for (const poi of pois) if (poi.id === id) return poi;
+    return null;
+  }
+
   function doInteract() {
     const f = focus;
     if (!f) return;
@@ -630,8 +645,12 @@ export function createPlayer(Game) {
       const id = f.ref.npcId ?? f.id;
       Game.systems.dialogue?.start?.(id);
     } else if (f.kind === 'poi') {
-      bus.emit(EVT.POI_USED, { poiId: f.id, type: f.ref.type });
-      if (f.ref.type === 'shrine') bus.emit(EVT.SFX, { name: 'shrine', pos: group.position });
+      const type = f.ref.type ?? f.ref.data?.type;
+      bus.emit(EVT.POI_USED, { poiId: f.id, type });
+      if (type === 'shrine') bus.emit(EVT.SFX, { name: 'shrine', pos: group.position });
+      // gate-style POIs carry a teleport destination (e.g. the Hollow Stair)
+      const tp = f.ref.teleportTo ?? f.ref.data?.teleportTo ?? findPoiById(f.id)?.teleportTo;
+      if (Array.isArray(tp) && tp.length >= 2) teleportTo(tp[0], tp[1], { sfx: 'shrine' });
     } else if (f.kind === 'loot') {
       Game.systems.loot?.open?.(f.ref.bag ?? f.ref);
     }
@@ -854,12 +873,17 @@ export function createPlayer(Game) {
     }
   }
 
+  // interactable position from any sibling shape: {pos:[x,z]}, {pos:[x,y,z]},
+  // {pos:Vector3}, or flat {x, z} (structures registers the latter)
   function candPos(item, out) {
     const p = item.pos ?? item.position;
-    if (!p) return false;
-    if (Array.isArray(p)) out.set(p[0], 0, p[1] ?? p[2] ?? 0);
-    else out.set(p.x ?? 0, 0, p.z ?? 0);
-    return true;
+    if (Array.isArray(p)) { out.set(p[0], 0, p.length > 2 ? p[2] : p[1]); return true; }
+    if (p && typeof p === 'object') { out.set(p.x ?? 0, 0, p.z ?? 0); return true; }
+    if (typeof item.x === 'number' && typeof item.z === 'number') {
+      out.set(item.x, 0, item.z);
+      return true;
+    }
+    return false;
   }
 
   function scanInteract() {
@@ -1053,19 +1077,17 @@ export function createPlayer(Game) {
     const px = Game.vfx?.postfx;
     const move = () => {
       placeAt(x, z);
-      action === 'dead' || endAction();
+      if (action !== 'dead') endAction();
       if (opts.sfx) bus.emit(EVT.SFX, { name: opts.sfx, pos: group.position });
-      try { px?.fadeIn?.(350) ?? px?.fade?.(0, 350); } catch { /* optional */ }
+      try { px?.fade?.(false, 350); } catch { /* postfx optional */ }
     };
-    let faded = false;
-    try {
-      if (opts.fade !== false) {
-        if (typeof px?.fadeOut === 'function') { px.fadeOut(220); faded = true; }
-        else if (typeof px?.fade === 'function') { px.fade(1, 220); faded = true; }
-      }
-    } catch { faded = false; }
-    if (faded) setTimeout(move, 240);
-    else move();
+    if (opts.fade !== false && typeof px?.fade === 'function') {
+      // postfx.fade(out, ms) resolves when the screen reaches black
+      try { Promise.resolve(px.fade(true, 220)).then(move, move); }
+      catch { move(); }
+    } else {
+      move();
+    }
     return true;
   }
 
@@ -1135,8 +1157,15 @@ export function createPlayer(Game) {
         shakeEnd = now() + shakeDur;
       });
       bus.on(EVT.DIALOGUE_STARTED, (p) => {
-        const list = Game.entities?.list || [];
-        dlgNpc = list.find((e) => e.kind === 'npc' && (e.npcId === p?.npcId || e.id === p?.npcId)) || null;
+        const id = p?.npcId;
+        let npc = null;
+        try { npc = Game.systems.npcs?.get?.(id) ?? null; } catch { npc = null; }
+        if (npc && !npc.object3D && npc.entity?.object3D) npc = npc.entity;
+        if (!npc?.object3D) {
+          const list = Game.entities?.list || [];
+          npc = list.find((e) => e.kind === 'npc' && (e.npcId === id || e.id === id)) || null;
+        }
+        dlgNpc = npc;
         rig?.playAnim?.('talk');
         entity.blocking = false;
       });

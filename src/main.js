@@ -6,7 +6,7 @@ import { createState, MODES } from './core/gameState.js';
 import { createEngine } from './core/engine.js';
 import { createInput } from './core/input.js';
 import { createSaveLoad } from './core/saveload.js';
-import { SpatialGrid, uuid } from './core/utils.js';
+import { SpatialGrid, uuid, yieldMacro } from './core/utils.js';
 
 // ---------- error overlay (shows runtime errors on screen for debugging) ----------
 const errBox = document.createElement('div');
@@ -34,7 +34,7 @@ function bootProgress(pct, label) {
   if (bootBar) bootBar.style.width = `${Math.round(pct * 100)}%`;
   if (bootStatus && label) bootStatus.textContent = label;
 }
-const breathe = () => new Promise((r) => setTimeout(r, 0));
+const breathe = yieldMacro;
 
 // ---------- Game registry ----------
 const canvas = document.getElementById('game-canvas');
