@@ -311,10 +311,12 @@ export function createTerrain(Game) {
 
   function isWater(x, z) {
     if (getHeight(x, z) > WATER_EPS) return false;
+    // radii must cover the full flooded extents (water planes span region+margin),
+    // otherwise sub-waterline terrain at the basin fringe reads as dry land
     let dx = x - LX, dz = z - LZ;
-    if (dx * dx + dz * dz < 170 * 170) return true;   // Lake Veyl basin
+    if (dx * dx + dz * dz < 300 * 300) return true;   // Lake Veyl basin
     dx = x - MX; dz = z - MZ;
-    return dx * dx + dz * dz < 305 * 305;             // Mirefen pool pockets
+    return dx * dx + dz * dz < 330 * 330;             // Mirefen pool pockets
   }
 
   // reused result object — callers must not retain it across calls

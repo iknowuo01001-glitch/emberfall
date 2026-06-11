@@ -17,12 +17,26 @@ errBox.style.cssText =
   'border:1px solid #732020;border-radius:4px;white-space:pre-wrap;display:none;pointer-events:none';
 document.body.appendChild(errBox);
 let errCount = 0;
+const errMsgs = [];
 function showError(msg) {
   errCount++;
-  if (errCount > 12) return;
+  errMsgs.push(msg);
+  // compact badge — full details go to the console; click to expand
   errBox.style.display = 'block';
-  errBox.textContent += (errBox.textContent ? '\n' : '') + '✖ ' + msg;
+  errBox.style.pointerEvents = 'auto';
+  errBox.style.cursor = 'pointer';
+  if (!errBox._expanded) {
+    errBox.textContent = `✖ ${errCount} error(s) — click to expand (details in console)`;
+  } else {
+    errBox.textContent = errMsgs.slice(0, 14).map((m) => '✖ ' + m).join('\n');
+  }
 }
+errBox.addEventListener('click', () => {
+  errBox._expanded = !errBox._expanded;
+  errBox.textContent = errBox._expanded
+    ? errMsgs.slice(0, 14).map((m) => '✖ ' + m).join('\n')
+    : `✖ ${errCount} error(s) — click to expand (details in console)`;
+});
 window.addEventListener('error', (e) => showError(`${e.message} @ ${(e.filename || '').split('/').pop()}:${e.lineno}`));
 window.addEventListener('unhandledrejection', (e) => showError('Promise: ' + (e.reason?.message || e.reason)));
 
