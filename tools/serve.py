@@ -19,8 +19,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def module_map():
     imports = {
-        "three": "./node_modules/three/build/three.module.js",
-        "three/addons/": "./node_modules/three/examples/jsm/",
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/jsm/",
     }
     src = os.path.join(ROOT, 'src')
     for dirpath, _dirs, files in os.walk(src):

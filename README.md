@@ -64,6 +64,31 @@ Bows and staves replace the melee combo with aimed shots / bolts. Hold to draw a
   a quest journal with readable lore, dialogue with 150+ branching nodes, generative dark-fantasy
   music that shifts with the moment, fully procedural sound, and **three save slots + autosave.**
 
+## Sharing it
+
+Emberfall is a **pure static web app** with **no backend and no external dependencies** — it
+vendors its own copy of three.js under `vendor/`, so `node_modules` is not needed to run it. That
+makes it trivial to share. Build a self-contained zip:
+
+```bash
+bash tools/package.sh        # → emberfall-web.zip (~780 KB)
+```
+
+Then put those files anywhere that serves files over HTTP:
+
+- **itch.io** — the home of browser games. Upload the zip, mark it "HTML", set the viewport, and
+  itch gives you a playable page anyone can open. Best for reaching players.
+- **GitHub Pages** — push the repo and enable Pages; you get `https://<user>.github.io/<repo>/`.
+- **Netlify / Vercel / Cloudflare Pages** — drag the unzipped folder onto their dashboard for an
+  instant free URL.
+- **Send the zip to a friend** — they unzip and run `python3 -m http.server 8742`, then open
+  `http://127.0.0.1:8742`. No accounts, nothing in the cloud.
+- **Same Wi-Fi** — run `python3 tools/serve.py 8742` and share your machine's LAN address
+  (e.g. `http://192.168.1.x:8742`); anyone on the network can play.
+
+> Note: it must be **served over HTTP**, not opened as a `file://` path — ES modules and pointer
+> lock require an http(s) origin. Any of the above satisfies that.
+
 ## How it's built
 
 - `index.html` boots an import map → `src/main.js`, which loads every module and wires the **`Game`
