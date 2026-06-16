@@ -226,8 +226,9 @@ export function createEnemies(Game) {
     const dx = tx - pos.x, dz = tz - pos.z;
     const d = Math.hypot(dx, dz);
     if (d > 1e-4) {
-      s.vx = damp(s.vx, (dx / d) * speed, 8, dt);
-      s.vz = damp(s.vz, (dz / d) * speed, 8, dt);
+      const sm = e.speedMult ?? 1;   // chill/frost slow
+      s.vx = damp(s.vx, (dx / d) * speed * sm, 8, dt);
+      s.vz = damp(s.vz, (dz / d) * speed * sm, 8, dt);
       pos.x += s.vx * dt;
       pos.z += s.vz * dt;
       if (face) s.wantYaw = Math.atan2(dx, dz);
@@ -634,12 +635,18 @@ export function createEnemies(Game) {
       if (Math.abs(s.kbz) < 0.05) s.kbz = 0;
     }
 
-    // ---------- AI (frozen during dialogue) ----------
-    if (!frozen) {
+    // ---------- AI (frozen during dialogue; halted while stunned) ----------
+    const stunned = nowMs() < (e.stunnedUntil ?? 0);
+    if (!frozen && !stunned) {
       s.thinkAcc += dt;
       if (s.thinkAcc >= 0.15) { s.thinkAcc = 0; think(e, player, dP2); }
       act(e, dt, player);
     } else {
+      if (stunned) {
+        // cancel any in-flight windup so a perfect parry / War Cry stagger opens them up
+        s.telegraphing = false; s.struck = true;
+        if (s.state === 'attack' || s.state === 'strafe') { s.state = 'chase'; s.stateT = 0; }
+      }
       brake(e, dt);
     }
 
@@ -706,10 +713,14 @@ export function createEnemies(Game) {
       }
     }
 
-    // leash — applies to bosses too (full reset if the fight is abandoned)
+    // leash — applies to bosses too (full reset if the fight is abandoned).
+    // Bosses get a much wider leash: an open-field boss (e.g. the Warden in its
+    // monolith clearing) must not reset when the player sprint-kites ~40 m to
+    // dodge a charge. 90 m stays well inside every boss arena.
     if (s.target && s.state !== 'return') {
       const dHome = dist2D(pos.x, pos.z, s.homeX, s.homeZ);
-      if (dHome > LEASH_DIST) {
+      const leash = def.boss ? 90 : LEASH_DIST;
+      if (dHome > leash) {
         loseTarget(e);
         s.telegraphing = false;
         s.state = 'return'; s.stateT = 0;
@@ -882,8 +893,9 @@ export function createEnemies(Game) {
         break;
       }
       case 'charging': {
-        s.vx = s.chargeDX * def.speed * 2.1;
-        s.vz = s.chargeDZ * def.speed * 2.1;
+        const csm = e.speedMult ?? 1;   // chill/frost slow
+        s.vx = s.chargeDX * def.speed * 2.1 * csm;
+        s.vz = s.chargeDZ * def.speed * 2.1 * csm;
         pos.x += s.vx * dt; pos.z += s.vz * dt;
         s.wantYaw = Math.atan2(s.chargeDX, s.chargeDZ);
         if (!s.chargeHit && tp && dT < 1.5 + (target?.radius ?? 0.4)) {

@@ -785,6 +785,7 @@ export function createParticles(Game) {
       y: pos?.y ?? pos?.[1] ?? 0,
       z: pos?.z ?? pos?.[2] ?? 0,
       scale: opts?.scale ?? 1,
+      flameCol: opts?.color ?? 0xffc173,
       on: false, accF: 0, accE: 0, accS: 0, dead: false,
     };
     torches.push(t);
@@ -828,7 +829,7 @@ export function createParticles(Game) {
       while (t.accF >= 1) {
         t.accF -= 1;
         pReset();
-        colA(null, 0xffc173, 0.1); colB(0xa83a14);
+        colA(null, t.flameCol ?? 0xffc173, 0.1); colB(0xa83a14);
         P.x = t.x + jit(0.05 * s); P.y = t.y + jit(0.03); P.z = t.z + jit(0.05 * s);
         P.vy = rr(0.55, 1.05) * s; P.vx = jit(0.1); P.vz = jit(0.1);
         P.drag = 0.5;

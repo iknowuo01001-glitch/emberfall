@@ -221,9 +221,8 @@ export function createInventory(Game) {
       inv.splice(slotIndex, 1);
     }
     p.equipment[slot] = { id: d.id, count: 1 };
-    bus.emit(EVT.ITEM_EQUIPPED, { slot, id: d.id });
     sfx('equip');
-    Game.systems?.progression?.recompute?.();
+    bus.emit(EVT.ITEM_EQUIPPED, { slot, id: d.id });  // progression recomputes on this
     return true;
   }
 
@@ -234,9 +233,8 @@ export function createInventory(Game) {
     if (p.inventory.length >= MAX_SLOTS) { notify('Your pack is full.', 'warning'); return false; }
     p.inventory.push({ id, count: 1 });
     p.equipment[slot] = null;
-    bus.emit(EVT.ITEM_EQUIPPED, { slot, id: null });
     sfx('equip');
-    Game.systems?.progression?.recompute?.();
+    bus.emit(EVT.ITEM_EQUIPPED, { slot, id: null });  // progression recomputes on this
     return true;
   }
 

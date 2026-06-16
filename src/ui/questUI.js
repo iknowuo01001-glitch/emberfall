@@ -596,6 +596,8 @@ export function createQuestUI(Game) {
       if (ip?.pressed?.('journal')) open();
     } else if (mode === MODES.JOURNAL) {
       if (ip?.pressed?.('journal') || ip?.pressed?.('pause')) close();
+    } else if (mode === MODES.INVENTORY || mode === MODES.SKILLS || mode === MODES.MAP) {
+      if (ip?.pressed?.('journal')) open();   // cross-open from sibling full-screen UIs
     }
   }
 

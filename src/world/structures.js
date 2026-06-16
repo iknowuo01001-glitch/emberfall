@@ -1333,7 +1333,10 @@ export function createStructures(Game) {
     flags()['fl_shrine_' + poiId] = true;
     if (s.flame) s.flame.visible = true;
     const a = fireByKey.get(poiId + ':bowl');
-    if (a) { a.color = 0xbcd6ff; a.base = 2.4; a.enabled = true; a.nightOnly = false; }
+    if (a) {
+      a.color = 0xbcd6ff; a.base = 2.4; a.enabled = true; a.nightOnly = false;
+      if (!a._torch) a._torch = Game.vfx?.particles?.registerTorch?.(a.pos, { color: a.color, scale: 1.3 });
+    }
     if (emit) bus.emit(EVT.SHRINE_UNLOCKED, { poiId, name: s.poi.name || 'Shrine' });
   }
 
@@ -1344,7 +1347,10 @@ export function createStructures(Game) {
     flags()['fl_lit_' + poiId] = true;
     rec.mat.emissiveIntensity = 2.3;
     const a = fireByKey.get(poiId + ':lamp');
-    if (a) { a.enabled = true; a.nightOnly = false; }
+    if (a) {
+      a.enabled = true; a.nightOnly = false;
+      if (!a._torch) a._torch = Game.vfx?.particles?.registerTorch?.(a.pos, { color: a.color, scale: clamp(a.base / 1.7, 0.5, 1.4) });
+    }
   }
 
   function onPoiUsed(p) {
@@ -1354,6 +1360,11 @@ export function createStructures(Game) {
     const ch = chests.get(id);
     if (ch) ch.target = 1;
     if (lanterns.has(id)) lightLantern(id);
+    // sq05: investigating the mill at night rouses the deserter hiding inside
+    const t = p.type ?? poiById.get(id)?.type;
+    if (t === 'mill' && Game.systems?.quests?.isActive?.('sq05_the_mill_grinds')) {
+      Game.systems?.dialogue?.start?.('npc_deserter');
+    }
   }
 
   function syncFromFlags() {
@@ -1469,7 +1480,13 @@ export function createStructures(Game) {
       }
       if (!torchesRegistered && Game.vfx.particles?.registerTorch) {
         torchesRegistered = true;
-        for (let i = 0; i < fires.length; i++) Game.vfx.particles.registerTorch(fires[i].pos);
+        for (let i = 0; i < fires.length; i++) {
+          const a = fires[i];
+          // skip locked shrines/lanterns (enabled=false), day-off anchors, and faint
+          // chest/seam glints — those get their flame particles only once lit
+          if (!a.enabled || a.nightOnly || a.base < 0.8) continue;
+          a._torch = Game.vfx.particles.registerTorch(a.pos, { color: a.color, scale: clamp(a.base / 1.7, 0.5, 1.4) });
+        }
       }
       lightTimer -= dt;
       if (lightTimer <= 0) { lightTimer = 0.5; assignLights(); }

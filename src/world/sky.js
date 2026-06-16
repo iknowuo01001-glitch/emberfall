@@ -442,6 +442,11 @@ export function createSky(Game) {
       return out ? out.copy(_sunDir) : _sunDir;
     },
 
+    // normalized direction toward the moon (read-only unless `out` is passed)
+    getMoonDir(out) {
+      return out ? out.copy(_moonDir) : _moonDir;
+    },
+
     isNight() {
       return sunElev < -0.03;
     },

@@ -213,7 +213,8 @@ export function createCombat(Game) {
     const mySide = side(source.faction);
 
     const found = Game.entities?.query?.(ox, oz, range + 1.6,
-      (e) => e !== source && side(e.faction) !== mySide && typeof e.takeDamage === 'function');
+      (e) => e !== source && typeof e.takeDamage === 'function' &&
+        (side(e.faction) !== mySide || (isPlayer(source) && e.faction === 'neutral')));
     if (!found || found.length === 0) return 0;
 
     const terrain = Game.world?.terrain;

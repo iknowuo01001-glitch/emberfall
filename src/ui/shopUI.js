@@ -509,7 +509,9 @@ export function createShopUI(Game) {
   function giveItem(id) {
     const inv = Game.systems?.inventory;
     if (typeof inv?.addItem === 'function') {
-      try { return inv.addItem(id, 1) !== false; }
+      // addItem returns the count added (0 on a full pack); noDrop so a refused
+      // buy does not spill a stray loot bag — doBuy refunds on the false return.
+      try { return inv.addItem(id, 1, { noDrop: true }) > 0; }
       catch (err) { console.error('[shopUI] addItem failed:', err); return false; }
     }
     const p = playerData();
@@ -528,7 +530,7 @@ export function createShopUI(Game) {
   function takeItem(id) {
     const inv = Game.systems?.inventory;
     if (typeof inv?.removeItem === 'function') {
-      try { return inv.removeItem(id, 1) !== false; }
+      try { return inv.removeItem(id, 1) > 0; }
       catch (err) { console.error('[shopUI] removeItem failed:', err); return false; }
     }
     const p = playerData();

@@ -187,8 +187,8 @@ export function createAbilities(Game) {
     const dist = a.range || 8;
     const obj = pe.object3D;
     const dur = 0.22;
-    // grant i-frames via the entity contract
-    pe.iframesUntil = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + (a.params?.iframes ?? 0.3) * 1000;
+    // grant i-frames via the combat module (entity.iframesUntil is a read-only getter)
+    Game.combat?.grantIframes?.(pe, (a.params?.iframes ?? 0.3) * 1000);
     // animate via a short tween stored on the entity-less local list
     dashes.push({ obj, dir, remain: dist, dur, t: 0, speed: dist / dur, pe });
     Game.vfx?.particles?.spawn?.('shadowMist', obj.position, { count: 12 });

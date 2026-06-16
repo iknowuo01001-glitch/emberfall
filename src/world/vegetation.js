@@ -786,6 +786,7 @@ export function createVegetation(Game) {
   // -------------------------------------------------------------- module api
   return {
     name: 'vegetation',
+    alwaysTick: true,   // grass must sway + follow the camera on the title/credits backdrop too
 
     async init() {
       const scene = Game.engine?.scene;
