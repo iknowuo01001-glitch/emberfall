@@ -312,7 +312,7 @@ export function createSkillsUI(Game) {
   function injectStyle() {
     const css = `
 #ef-skills{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:60;
-  background:radial-gradient(ellipse at 50% 42%,rgba(20,14,8,0.62) 0%,rgba(4,3,2,0.86) 80%);
+  background:radial-gradient(ellipse at 50% 42%,rgba(18,13,7,0.88) 0%,rgba(3,2,1,0.96) 80%);
   font-family:'Palatino','Palatino Linotype','Book Antiqua',Georgia,serif;color:var(--parchment,#d8cdb4)}
 #ef-skills.open .sk-panel{opacity:1;transform:translateY(0) scale(1)}
 #ef-skills .sk-panel{position:relative;width:min(1020px,96vw);max-height:94vh;overflow:hidden auto;background:var(--panel,rgba(14,11,8,.92));

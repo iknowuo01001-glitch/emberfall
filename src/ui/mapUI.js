@@ -692,7 +692,16 @@ export function createMapUI(Game) {
         overlayAcc = 0;
         refreshOverlay();
       }
+    } else if (baking) {
+      // pre-bake quietly during play so the map is ready the moment it opens
+      pumpBake();
     }
+  }
+
+  // kick off the cartography bake once terrain exists, before the player ever
+  // opens the map (spread over idle engine ticks at the small BAKE_BUDGET_MS).
+  function kickPrebake() {
+    if (!baked && !baking && Game.world?.terrain?.getHeight) startBake();
   }
 
   // -------------------------------------------------------------- module api
@@ -707,7 +716,8 @@ export function createMapUI(Game) {
         else hide();
       });
       bus.on(EVT.SHRINE_UNLOCKED, () => { if (visible) refreshOverlay(); });
-      bus.on(EVT.GAME_LOADED, () => { if (visible) refreshOverlay(); });
+      bus.on(EVT.GAME_LOADED, () => { kickPrebake(); if (visible) refreshOverlay(); });
+      bus.on(EVT.GAME_STARTED, kickPrebake);
       bus.on(EVT.TICK, onTick);
     },
 
