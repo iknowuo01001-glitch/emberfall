@@ -1,11 +1,22 @@
 # EMBERFALL
 
+![Emberfall — the Greyspine Highlands](docs/media/greyspine.jpg)
+
 A fully-rendered, real-time **dark-fantasy action RPG** that runs in your browser. Built with
 Three.js (r184) and vanilla JavaScript — no build step, no installs, no network. Everything is
 procedural: the 1.6 km² open world, the characters, the music, the weather, the sky.
 
 > *The flame went out three weeks ago. The Blight creeps from the old keep. Elder Maren hires a
 > wanderer for bread and a bed — and the chores become a war for the dawn.*
+
+### ▶ Play it now — **[iknowuo01001-glitch.github.io/emberfall](https://iknowuo01001-glitch.github.io/emberfall/)**
+
+Opens straight into the game in any modern desktop browser. Click the world to capture the mouse.
+
+| | | |
+|:---:|:---:|:---:|
+| ![A wolf pack on the meadow](docs/media/combat.jpg) | ![Emberhollow village](docs/media/hero-village.jpg) | ![The Thornwood](docs/media/thornwood.jpg) |
+| *A wolf pack flanks the wanderer* | *Emberhollow, where it begins* | *The Thornwood, and a hunter's camp* |
 
 ---
 
