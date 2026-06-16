@@ -18,6 +18,7 @@ errBox.style.cssText =
 document.body.appendChild(errBox);
 let errCount = 0;
 const errMsgs = [];
+window.__emberErrors = errMsgs;
 function showError(msg) {
   errCount++;
   errMsgs.push(msg);

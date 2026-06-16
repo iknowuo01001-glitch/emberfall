@@ -67,7 +67,7 @@ export function createInput(Game) {
     setPointerLockDesired(want) {
       lockDesired = want;
       if (want && !input.pointerLocked) {
-        canvas.requestPointerLock?.();
+        requestLock();
       } else if (!want && input.pointerLocked) {
         document.exitPointerLock?.();
       }
@@ -104,6 +104,16 @@ export function createInput(Game) {
     }
   };
 
+  // requestPointerLock returns a promise in modern browsers; it rejects when the
+  // document can't hold the lock (e.g. inside a preview iframe). Swallow it — the
+  // game is fully playable; only the mouse-look capture is unavailable there.
+  function requestLock() {
+    try {
+      const p = canvas.requestPointerLock?.();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch { /* benign */ }
+  }
+
   window.addEventListener('keydown', (e) => {
     if (typingTarget()) return;
     if (e.repeat) return;
@@ -117,7 +127,7 @@ export function createInput(Game) {
   canvas.addEventListener('mousedown', (e) => {
     press('Mouse' + e.button);
     // gameplay wants pointer lock; browsers need the gesture
-    if (lockDesired && !input.pointerLocked) canvas.requestPointerLock?.();
+    if (lockDesired && !input.pointerLocked) requestLock();
   });
   window.addEventListener('mouseup', (e) => release('Mouse' + e.button));
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
